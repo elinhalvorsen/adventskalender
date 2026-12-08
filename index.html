@@ -7,39 +7,47 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Young+Serif&family=Figtree:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grandstander:wght@600;800&family=Figtree:wght@400;500;600&display=swap">
 <style>
-  /* Layout: a winter-window wall of 24 hinged doors in shuffled order; one dialog per door. */
+  /* Layout: a wall of 24 slightly crooked doors the rampenisse has been messing with;
+     locked doors are taped shut, a nisse peeks up beside the heading. */
   :root {
-    --bg: #e6ecee;
-    --fg: #1a2a26;
-    --muted: #55655f;
-    --door-a: #1f4a3a;   /* spruce */
-    --door-b: #a3283d;   /* lingonberry */
-    --door-c: #b9832a;   /* brass */
-    --door-ink: #f6efe2;
-    --inside: #f8f5ee;
-    --inside-ink: #1a2a26;
-    --ring: #a3283d;
+    --bg: #eef2f3;          /* snow */
+    --fg: #1d2622;
+    --muted: #59655f;
+    --hat: #c42b2f;         /* nisse red */
+    --spruce: #1f4a3a;
+    --wool: #fbf7ee;        /* wool white */
+    --wool-ink: #c42b2f;
+    --door-ink: #fbf7ee;
+    --inside: #fffdf8;
+    --inside-ink: #1d2622;
+    --tape: rgba(236, 220, 170, .82);
+    --tape-ink: #6b5a2a;
+    --ring: #c42b2f;
     --surface: #ffffff;
-    --line: #c8d3d4;
-    --font-display: "Young Serif", Georgia, "Times New Roman", serif;
+    --line: #cfd8d8;
+    --skin: #f1c7a5;
+    --cheek: #e88b8b;
+    --font-display: "Grandstander", "Trebuchet MS", system-ui, sans-serif;
     --font-body: "Figtree", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
-      --bg: #0e1816; --fg: #e8eee9; --muted: #9aaba4;
-      --door-a: #24503f; --door-b: #8e2737; --door-c: #94691f;
-      --door-ink: #f6efe2; --inside: #1b2925; --inside-ink: #e8eee9;
-      --ring: #ec6a7d; --surface: #16221f; --line: #2c3c37;
+      --bg: #0f171b; --fg: #eaf0ee; --muted: #9eaca7;
+      --hat: #b8282d; --spruce: #22513f; --wool: #ece4d3; --wool-ink: #a82328;
+      --door-ink: #fbf7ee; --inside: #1a2428; --inside-ink: #eaf0ee;
+      --tape: rgba(214, 196, 140, .78); --tape-ink: #4d4019;
+      --ring: #f06b70; --surface: #172126; --line: #2d3b40;
       color-scheme: dark;
     }
   }
   :root[data-theme="dark"] {
-    --bg: #0e1816; --fg: #e8eee9; --muted: #9aaba4;
-    --door-a: #24503f; --door-b: #8e2737; --door-c: #94691f;
-    --door-ink: #f6efe2; --inside: #1b2925; --inside-ink: #e8eee9;
-    --ring: #ec6a7d; --surface: #16221f; --line: #2c3c37;
+    --bg: #0f171b; --fg: #eaf0ee; --muted: #9eaca7;
+    --hat: #b8282d; --spruce: #22513f; --wool: #ece4d3; --wool-ink: #a82328;
+    --door-ink: #fbf7ee; --inside: #1a2428; --inside-ink: #eaf0ee;
+    --tape: rgba(214, 196, 140, .78); --tape-ink: #4d4019;
+    --ring: #f06b70; --surface: #172126; --line: #2d3b40;
     color-scheme: dark;
   }
 
@@ -61,30 +69,54 @@
     gap: 2rem;
   }
 
-  header { display: grid; gap: .5rem; }
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 1rem;
+  }
+  .head-text { display: grid; gap: .5rem; min-width: 0; }
   .eyebrow {
     font-size: .75rem; font-weight: 600; letter-spacing: .14em;
     text-transform: uppercase; color: var(--muted);
   }
   h1 {
     font-family: var(--font-display);
-    font-weight: 400;
-    font-size: clamp(2.2rem, 7vw, 3.6rem);
-    line-height: 1.05;
+    font-weight: 800;
+    font-size: clamp(2.1rem, 7vw, 3.6rem);
+    line-height: 1.02;
     margin: 0;
     text-wrap: balance;
   }
-  h1 em { font-style: normal; color: var(--ring); }
+  h1 em { font-style: normal; color: var(--hat); }
   .status { margin: 0; color: var(--muted); max-width: 34rem; }
   .status strong { color: var(--fg); font-weight: 600; }
+
+  /* the nisse peeking up */
+  .nisse {
+    width: clamp(4.5rem, 14vw, 7rem);
+    height: auto;
+    border: 0; padding: 0; background: none; cursor: pointer;
+    transform-origin: 50% 100%;
+    animation: peek 1.4s cubic-bezier(.3, 1.4, .5, 1) .3s both;
+  }
+  .nisse:hover svg, .nisse:focus-visible svg { transform: rotate(-6deg); }
+  .nisse svg { display: block; width: 100%; height: auto; transition: transform .25s; transform-origin: 50% 100%; }
+  .nisse:focus-visible { outline: 3px solid var(--ring); outline-offset: 4px; border-radius: 8px; }
+  @keyframes peek {
+    0% { transform: translateY(40%) rotate(0); opacity: 0; }
+    60% { transform: translateY(0) rotate(-8deg); opacity: 1; }
+    80% { transform: rotate(5deg); }
+    100% { transform: rotate(0); opacity: 1; }
+  }
 
   .grid {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: .75rem;
+    gap: .85rem;
   }
   @media (max-width: 760px) { .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-  @media (max-width: 460px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; } }
+  @media (max-width: 460px) { .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .7rem; } }
 
   .door {
     position: relative;
@@ -92,14 +124,17 @@
     max-width: 100%;
     border: 0;
     padding: 0;
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--inside);
     color: var(--inside-ink);
     font: inherit;
     cursor: pointer;
     perspective: 700px;
     box-shadow: inset 0 0 0 1px var(--line);
+    transform: rotate(var(--tilt, 0deg));
+    transition: transform .2s;
   }
+  .door:hover { transform: rotate(0deg) scale(1.03); }
   .door:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 
   .inside {
@@ -108,111 +143,151 @@
     padding: .5rem; text-align: center;
   }
   .inside .kind {
-    font-size: .65rem; font-weight: 600; letter-spacing: .12em;
+    font-size: .62rem; font-weight: 600; letter-spacing: .1em;
     text-transform: uppercase; color: var(--muted);
   }
   .inside .short {
-    font-family: var(--font-display);
+    font-family: var(--font-display); font-weight: 600;
     font-size: clamp(.8rem, 2.4vw, 1rem);
-    line-height: 1.2;
+    line-height: 1.15;
     text-wrap: balance;
   }
 
   .flap {
     position: absolute; inset: 0;
-    border-radius: 6px;
+    border-radius: 8px;
     background: var(--tone);
-    color: var(--door-ink);
+    color: var(--tone-ink);
     transform-origin: left center;
     transition: transform .9s cubic-bezier(.3, .7, .2, 1);
     backface-visibility: hidden;
     display: grid;
     padding: .55rem .65rem;
+    overflow: hidden;
     box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 6px 14px -8px rgba(0,0,0,.45);
   }
-  /* little door knob, opposite the hinge */
+  /* knob */
   .flap::after {
     content: ""; position: absolute; right: .6rem; top: 50%;
-    width: .4rem; height: .4rem; border-radius: 50%;
-    background: var(--door-ink); opacity: .55;
+    width: .42rem; height: .42rem; border-radius: 50%;
+    background: currentColor; opacity: .5;
   }
   .num {
-    font-family: var(--font-display);
-    font-size: clamp(1.6rem, 5vw, 2.4rem);
+    font-family: var(--font-display); font-weight: 800;
+    font-size: clamp(1.7rem, 5vw, 2.6rem);
     line-height: 1;
     font-variant-numeric: tabular-nums;
   }
   .lockdate {
     align-self: end;
-    font-size: .7rem; letter-spacing: .06em; opacity: .75;
+    font-size: .7rem; letter-spacing: .06em; opacity: .8;
   }
+
+  /* tape across locked doors */
+  .tape {
+    position: absolute; left: -15%; right: -15%; top: 42%;
+    height: 1.35rem;
+    background: var(--tape);
+    color: var(--tape-ink);
+    transform: rotate(var(--tape-angle, -18deg));
+    display: grid; place-items: center;
+    font-size: .55rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+    box-shadow: 0 1px 2px rgba(0,0,0,.15);
+  }
+  .door:not(.is-locked) .tape { display: none; }
 
   .door.is-open .flap { transform: rotateY(-100deg); }
   .door.is-locked { cursor: not-allowed; }
-  .door.is-locked .flap { filter: saturate(.55); }
   .door.is-today:not(.is-open) .flap { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ring); }
   .door.is-today:not(.is-open) .lockdate { opacity: 1; font-weight: 600; }
 
-  .door.shake .flap { animation: shake .4s; }
+  .door.shake { animation: shake .45s; }
   @keyframes shake {
-    20% { transform: rotateY(-8deg); } 45% { transform: rotateY(3deg); }
-    70% { transform: rotateY(-4deg); } 100% { transform: rotateY(0); }
+    20% { transform: rotate(-4deg); } 45% { transform: rotate(3deg); }
+    70% { transform: rotate(-2deg); } 100% { transform: rotate(var(--tilt, 0deg)); }
   }
 
   .toast {
     min-height: 1.5rem; margin: 0;
-    color: var(--muted); font-size: .9rem; text-align: center;
+    color: var(--muted); font-size: .95rem; text-align: center; text-wrap: balance;
   }
 
   dialog {
-    border: 0; padding: 0; border-radius: 10px;
+    border: 0; padding: 0; border-radius: 12px;
     width: min(28rem, calc(100% - 32px));
     background: var(--surface); color: var(--fg);
     box-shadow: 0 30px 60px -20px rgba(0,0,0,.5);
   }
-  dialog::backdrop { background: rgba(10, 20, 18, .55); }
+  dialog::backdrop { background: rgba(10, 18, 22, .6); }
   .card { display: grid; gap: 1rem; padding: 1.75rem 1.5rem 1.5rem; }
-  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
   .chip {
     font-size: .7rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase;
-    padding: .25rem .6rem; border-radius: 999px;
-    background: var(--tone); color: var(--door-ink);
+    padding: .25rem .65rem; border-radius: 999px;
+    background: var(--tone); color: var(--tone-ink);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
   .card-date { font-size: .85rem; color: var(--muted); }
   .card h2 {
-    font-family: var(--font-display); font-weight: 400;
-    font-size: 1.75rem; line-height: 1.15; margin: 0; text-wrap: balance;
+    font-family: var(--font-display); font-weight: 800;
+    font-size: 1.8rem; line-height: 1.1; margin: 0; text-wrap: balance;
   }
   .card p { margin: 0; font-size: 1.05rem; }
+  .sign { font-family: var(--font-display); font-weight: 600; color: var(--hat); }
   .close {
     justify-self: start;
     font: inherit; font-weight: 600;
-    padding: .55rem 1.1rem; border-radius: 6px; cursor: pointer;
+    padding: .55rem 1.1rem; border-radius: 8px; cursor: pointer;
     border: 1px solid var(--line); background: transparent; color: var(--fg);
   }
   .close:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 
-  footer { color: var(--muted); font-size: .85rem; text-align: center; }
+  footer { color: var(--muted); font-size: .9rem; text-align: center; }
+  footer .sign { font-size: 1.05rem; }
 
   @media (prefers-reduced-motion: reduce) {
-    .flap { transition: none; }
-    .door.shake .flap { animation: none; }
+    .nisse { animation: none; }
+    .flap, .door, .nisse svg { transition: none; }
+    .door.shake { animation: none; }
   }
 </style>
-
 </head>
 <body>
+
 <div class="wrap">
   <header>
-    <span class="eyebrow" id="eyebrow">Tjuefire små ting</span>
-    <h1><em>Lars</em> sin adventskalender</h1>
-    <p class="status" id="status"></p>
+    <div class="head-text">
+      <span class="eyebrow" id="eyebrow">Rampenissen har vært her</span>
+      <h1><em>Lars</em> sin adventskalender</h1>
+      <p class="status" id="status"></p>
+    </div>
+    <button class="nisse" id="nisse" type="button" aria-label="Rampenissen. Trykk for å høre hva han sier.">
+      <svg viewBox="0 0 120 140" aria-hidden="true">
+        <!-- hat -->
+        <path d="M22 70 C30 30 60 6 96 18 C84 30 86 48 98 70 Z" fill="var(--hat)"/>
+        <circle cx="98" cy="20" r="9" fill="var(--wool)"/>
+        <rect x="16" y="64" width="88" height="16" rx="8" fill="var(--wool)"/>
+        <!-- face -->
+        <ellipse cx="60" cy="96" rx="34" ry="28" fill="var(--skin)"/>
+        <!-- beard -->
+        <path d="M26 100 C30 132 90 132 94 100 C86 118 34 118 26 100 Z" fill="var(--wool)"/>
+        <!-- eyes, one winking -->
+        <circle cx="47" cy="92" r="3.6" fill="#1d2622"/>
+        <path d="M66 92 q6 -5 12 0" stroke="#1d2622" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <!-- cheeks -->
+        <circle cx="40" cy="102" r="5" fill="var(--cheek)" opacity=".6"/>
+        <circle cx="80" cy="102" r="5" fill="var(--cheek)" opacity=".6"/>
+        <!-- nose and grin -->
+        <circle cx="60" cy="100" r="5" fill="var(--cheek)"/>
+        <path d="M48 110 q12 9 24 0" stroke="#1d2622" stroke-width="3" fill="none" stroke-linecap="round"/>
+      </svg>
+    </button>
   </header>
 
   <div class="grid" id="grid" aria-label="Luker"></div>
   <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
-  <footer id="footer"></footer>
+  <footer><span class="sign">Hilsen Rampenissen</span><span id="from"></span></footer>
 </div>
 
 <dialog id="dlg" aria-labelledby="dlg-title">
@@ -223,58 +298,72 @@
     </div>
     <h2 id="dlg-title"></h2>
     <p id="dlg-text"></p>
+    <p class="sign">Rampenissen</p>
     <button class="close" id="dlg-close" type="button">Lukk luken</button>
   </div>
 </dialog>
 
 <script>
-  // ---- Edit here: who it's for, who it's from, and what is behind each door ----
+  // ---- Edit here: who it's from, and what is behind each door ----
   const CONFIG = {
-    from: "",           // e.g. "Ola" -> shown in the footer
+    from: "",           // e.g. "Kari" -> footer shows "Hilsen Rampenissen (og Kari)"
   };
 
-  // kind: "Melding" | "Kupong" | "Oppdrag" | "Spørsmål"
+  // kind: "Rampestrek" | "Nissebeskjed" | "Nissekupong" | "Nisseoppdrag"
+  // Rampestreker are hints: you do the prank the night before, so Lars finds it in the morning.
   const DOORS = {
-    1:  { kind: "Melding",  title: "Nå starter det", text: "24 dager, 24 små ting. Én luke hver morgen fram til julaften. Ingen juks!" },
-    2:  { kind: "Kupong",   title: "Frokost på senga", text: "Gyldig én valgfri helgemorgen. Kaffe eller te er inkludert." },
-    3:  { kind: "Spørsmål", title: "Beste juleminne", text: "Hva er ditt beste juleminne fra da du var liten? Fortell meg i kveld." },
-    4:  { kind: "Melding",  title: "Det jeg setter pris på", text: "At du alltid tar deg tid til å høre på meg, også når dagene er fulle." },
-    5:  { kind: "Oppdrag",  title: "Kakao på tur", text: "Kle deg godt. I dag går vi en tur og tar med kakao på termos." },
-    6:  { kind: "Kupong",   title: "Fri fra oppvasken", text: "Én kveld uten oppvask. Jeg tar den, og jeg sukker ikke." },
-    7:  { kind: "Spørsmål", title: "Hvor skal vi?", text: "Hvis vi kunne dra hvor som helst neste år, hvor ville du dratt?" },
-    8:  { kind: "Oppdrag",  title: "Julefilmkveld", text: "Du velger filmen. Jeg ordner snacks og pledd." },
-    9:  { kind: "Melding",  title: "Tre ord om deg", text: "Varm, modig og herlig uforutsigbar." },
-    10: { kind: "Kupong",   title: "Ti minutter massasje", text: "Nakke og skuldre. Brukes den dagen du trenger det mest." },
-    11: { kind: "Spørsmål", title: "Årets høydepunkt", text: "Hva var det aller beste som skjedde deg i år?" },
-    12: { kind: "Oppdrag",  title: "Pepperkakebaking", text: "I kveld baker vi pepperkaker. Den du lager, spiser du selv." },
-    13: { kind: "Melding",  title: "Luciadagen", text: "I dag handler alt om lys. Du lyser opp hverdagen min hele året." },
-    14: { kind: "Kupong",   title: "En time med ja", text: "I en time sier jeg ja til alt du foreslår, innenfor rimelighetens grenser." },
-    15: { kind: "Spørsmål", title: "Drømmejulaften", text: "Hvordan ser en perfekt julaften ut for deg, fra morgen til kveld?" },
-    16: { kind: "Oppdrag",  title: "Skøyter eller akebrett", text: "Du velger. Vi drar i helgen." },
-    17: { kind: "Melding",  title: "Takk", text: "For alle de små tingene du gjør som du tror ingen legger merke til. Jeg gjør det." },
-    18: { kind: "Kupong",   title: "Du velger middag", text: "Gjelder én middag, hjemme eller ute. Jeg spanderer." },
-    19: { kind: "Spørsmål", title: "Mer av neste år", text: "Hva er én ting du vil gjøre mer av neste år?" },
-    20: { kind: "Oppdrag",  title: "Årets julelys", text: "I kveld går vi en runde i nabolaget og kårer huset med de fineste julelysene." },
-    21: { kind: "Melding",  title: "Vintersolverv", text: "Årets korteste dag. Fra i morgen blir det litt lysere hver dag." },
-    22: { kind: "Kupong",   title: "Sovemorgen", text: "Sov så lenge du vil. Jeg holder huset stille." },
-    23: { kind: "Oppdrag",  title: "Lille julaften", text: "Vi pynter treet ferdig og spiser risengrynsgrøt. Den som får mandelen, får en ekstra premie." },
-    24: { kind: "Melding",  title: "God jul", text: "Takk for at du er akkurat deg. Den siste overraskelsen ligger under treet." },
+    1:  { kind: "Nissebeskjed", title: "Jeg har flyttet inn", text: "Hei, Lars! Jeg er rampenissen, og jeg bor hos deg fram til jul. Hver dag gjemmer jeg noe bak en luke. Ikke prøv å åpne dem før tiden. Jeg følger med." },
+    2:  { kind: "Rampestrek",   title: "Sjekk kjøleskapet", text: "Jeg har vært i kjøleskapet i natt. Noe der inne har fått øyne." },
+    3:  { kind: "Nissekupong",  title: "Frokost på senga", text: "Rampenissen har bestemt at du skal få frokost på senga en helgemorgen. Kaffe er inkludert. Grøt er ikke." },
+    4:  { kind: "Nisseoppdrag", title: "Lue på inne", text: "Ha på deg lue inne hele kvelden. Nisser gjør det, så nå gjør du det også." },
+    5:  { kind: "Rampestrek",   title: "Opp ned", text: "Noe i stua står opp ned. Finner du det før kvelden?" },
+    6:  { kind: "Nissebeskjed", title: "Hemmelig rapport", text: "Jeg har skrevet rapport til julenissen. Der står det at du er snill. Nesten hele tiden." },
+    7:  { kind: "Nissekupong",  title: "Fri fra oppvasken", text: "Én kveld uten oppvask. Nissen har ordnet det. Det er ikke nissen som tar oppvasken." },
+    8:  { kind: "Nisseoppdrag", title: "Julefilmkveld", text: "Kveldens oppdrag: julefilm, pledd og snacks. Du velger film, nissen stjeler popkorn." },
+    9:  { kind: "Rampestrek",   title: "Sokkekaos", text: "Alle sokkene dine har fått en ny partner i natt. Lykke til i dag." },
+    10: { kind: "Nissebeskjed", title: "Nisseregel nr. 1", text: "Den som ler først i dag, må gi bort en klem." },
+    11: { kind: "Nisseoppdrag", title: "Pepperkakebaking", text: "I kveld skal det bakes pepperkaker. Nissen vil ha den stygge." },
+    12: { kind: "Nissekupong",  title: "Ti minutter massasje", text: "Nakke og skuldre. Kan brukes den dagen du trenger det mest." },
+    13: { kind: "Rampestrek",   title: "Borte lussekatt", text: "Det er luciadagen, og nissen har gjemt en lussekatt et sted i huset. Varm, varmere, kald …" },
+    14: { kind: "Nissebeskjed", title: "Nissen lurer på noe", text: "Hva er ditt beste juleminne fra da du var liten? Nissen vil høre det i kveld." },
+    15: { kind: "Nisseoppdrag", title: "Snømann eller snøengel", text: "Gå ut og lag en snømann eller en snøengel. Ingen snø? Da tegner du en." },
+    16: { kind: "Rampestrek",   title: "Hvem har spist?", text: "Noen har spist av sjokoladen. Det var ikke nissen. Sannsynligvis." },
+    17: { kind: "Nissekupong",  title: "Du velger middag", text: "Gjelder én middag, hjemme eller ute. Nissen spanderer ikke, men noen andre gjør det." },
+    18: { kind: "Nissebeskjed", title: "Nissen ser alt", text: "Også alt det fine du gjør for andre når du tror ingen ser det. Takk for det." },
+    19: { kind: "Rampestrek",   title: "Pyntet", text: "Noen har pyntet noe i natt som absolutt ikke trengte pynt. Finn det." },
+    20: { kind: "Nisseoppdrag", title: "Årets julelys", text: "Gå en runde i nabolaget og kår huset med de fineste julelysene. Eller de verste." },
+    21: { kind: "Nissebeskjed", title: "Vintersolverv", text: "Årets lengste natt. Nisser er mest aktive i mørket, så pass på i natt." },
+    22: { kind: "Nissekupong",  title: "Sovemorgen", text: "Sov så lenge du vil. Nissen holder huset stille, for én gangs skyld." },
+    23: { kind: "Nisseoppdrag", title: "Grøtkveld", text: "Lille julaften: risengrynsgrøt med smørøye. Husk å sette ut en skål til nissen på trappa." },
+    24: { kind: "Nissebeskjed", title: "God jul, Lars", text: "I kveld drar jeg hjem. Takk for at jeg fikk bo hos deg. Den siste overraskelsen ligger under treet." },
   };
+
+  const NISSE_LINES = [
+    "Hihi. Du fant meg.",
+    "Jeg har IKKE vært i kakeboksen.",
+    "Har du sjekket under sengen i dag?",
+    "Psst … luken i morgen er en av mine favoritter.",
+    "Nisser kiler ikke. Bortsett fra når de gjør det.",
+    "Hvem har flyttet tøflene dine? Ikke jeg.",
+  ];
   // ---------------------------------------------------------------------------
 
   const ORDER = [14, 3, 21, 8, 17, 1, 10, 23, 5, 19, 12, 7, 2, 16, 24, 11, 6, 20, 9, 13, 18, 4, 22, 15];
-  const TONES = ["var(--door-a)", "var(--door-b)", "var(--door-a)", "var(--door-c)"];
+  const TONES = [
+    ["var(--hat)", "var(--door-ink)"],
+    ["var(--spruce)", "var(--door-ink)"],
+    ["var(--wool)", "var(--wool-ink)"],
+    ["var(--hat)", "var(--door-ink)"],
+  ];
   const STORE_KEY = "tjuefire-luker-apnet";
   const PREVIEW = location.hash === "#forhandsvis";
 
-  // How many doors are allowed to open today (local time).
   function unlockedUpTo(now) {
     const m = now.getMonth();
     if (m === 11) return Math.min(now.getDate(), 24);
     if (m === 0) return 24;            // January: last season's calendar stays open
     return 0;
   }
-
   function loadOpened() {
     try { return new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]")); }
     catch { return new Set(); }
@@ -292,52 +381,60 @@
   const toast = document.getElementById("toast");
   const dlg = document.getElementById("dlg");
 
-  if (CONFIG.from) document.getElementById("footer").textContent = "Med kjærlig hilsen " + CONFIG.from;
+  if (CONFIG.from) document.getElementById("from").textContent = " (og " + CONFIG.from + ")";
   if (PREVIEW) document.getElementById("eyebrow").textContent = "Forhåndsvisning: alle luker er åpne";
 
   function renderStatus() {
     const el = document.getElementById("status");
     if (limit === 0) {
-      el.innerHTML = "Den første luken åpner <strong>1. desember</strong>.";
+      el.innerHTML = "Rampenissen kommer <strong>1. desember</strong>.";
     } else if (today >= 1 && today < 24) {
       const left = 24 - today;
-      el.innerHTML = `Dagens luke er <strong>nummer ${today}</strong>. ${left} ${left === 1 ? "dag" : "dager"} igjen til julaften.`;
+      el.innerHTML = `Dagens luke er <strong>nummer ${today}</strong>. Rampenissen blir her i ${left} ${left === 1 ? "dag" : "dager"} til.`;
     } else if (today === 24) {
-      el.innerHTML = "<strong>Det er julaften.</strong> Alle lukene er dine.";
+      el.innerHTML = "<strong>Det er julaften.</strong> Rampenissen drar hjem i kveld.";
     } else {
-      el.innerHTML = "Alle de 24 lukene er åpne.";
+      el.innerHTML = "Alle de 24 lukene er åpne. Rampenissen er hjemme på loftet igjen.";
     }
   }
 
-  function tone(day) { return TONES[(day * 7) % TONES.length]; }
+  const tone = day => TONES[(day * 7) % TONES.length];
+  const tilt = day => (((day * 37) % 7) - 3) * 0.7;   // -2.1° .. +2.1°, crooked on purpose
 
-  ORDER.forEach((day, i) => {
+  ORDER.forEach(day => {
     const d = DOORS[day];
+    const [bg, ink] = tone(day);
     const btn = document.createElement("button");
     btn.type = "button";
     btn.className = "door";
     btn.id = "luke-" + day;
-    btn.style.setProperty("--tone", tone(day));
+    btn.style.setProperty("--tone", bg);
+    btn.style.setProperty("--tone-ink", ink);
+    btn.style.setProperty("--tilt", tilt(day) + "deg");
+    btn.style.setProperty("--tape-angle", (day % 2 ? -18 : 16) + "deg");
     btn.innerHTML = `
-      <span class="inside"><span class="kind">${d.kind}</span><span class="short">${d.title}</span></span>
-      <span class="flap"><span class="num">${day}</span><span class="lockdate">${day}. des</span></span>`;
+      <span class="inside"><span class="kind"></span><span class="short"></span></span>
+      <span class="flap"><span class="num">${day}</span><span class="lockdate">${day}. des</span><span class="tape">Teipet igjen</span></span>`;
+    btn.querySelector(".kind").textContent = d.kind;
+    btn.querySelector(".short").textContent = d.title;
     const locked = day > limit;
     if (locked) {
       btn.classList.add("is-locked");
-      btn.setAttribute("aria-label", `Luke ${day}, åpner ${day}. desember`);
+      btn.setAttribute("aria-label", `Luke ${day}, teipet igjen til ${day}. desember`);
     } else {
       btn.setAttribute("aria-label", `Luke ${day}` + (opened.has(day) ? `: ${d.title}` : ""));
     }
     if (day === today) btn.classList.add("is-today");
     if (opened.has(day) && !locked) btn.classList.add("is-open");
     btn.addEventListener("click", () => onDoor(btn, day));
+    btn.addEventListener("animationend", () => btn.classList.remove("shake"));
     grid.appendChild(btn);
   });
 
   function onDoor(btn, day) {
     if (day > limit) {
       btn.classList.remove("shake"); void btn.offsetWidth; btn.classList.add("shake");
-      toast.textContent = `Tålmodighet! Luke ${day} kan åpnes ${day}. desember.`;
+      toast.textContent = `Rampenissen har teipet igjen luke ${day}. Den kan åpnes ${day}. desember.`;
       return;
     }
     toast.textContent = "";
@@ -351,7 +448,9 @@
 
   function showCard(day) {
     const d = DOORS[day];
-    dlg.style.setProperty("--tone", tone(day));
+    const [bg, ink] = tone(day);
+    dlg.style.setProperty("--tone", bg);
+    dlg.style.setProperty("--tone-ink", ink);
     document.getElementById("dlg-kind").textContent = d.kind;
     document.getElementById("dlg-date").textContent = `Luke ${day} · ${day}. desember`;
     document.getElementById("dlg-title").textContent = d.title;
@@ -361,6 +460,12 @@
 
   document.getElementById("dlg-close").addEventListener("click", () => dlg.close());
   dlg.addEventListener("click", e => { if (e.target === dlg) dlg.close(); });
+
+  let line = Math.floor(Math.random() * NISSE_LINES.length);
+  document.getElementById("nisse").addEventListener("click", () => {
+    line = (line + 1) % NISSE_LINES.length;
+    toast.textContent = "Rampenissen: «" + NISSE_LINES[line] + "»";
+  });
 
   renderStatus();
 </script>
