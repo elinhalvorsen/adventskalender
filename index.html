@@ -355,7 +355,7 @@
     ["var(--wool)", "var(--wool-ink)"],
     ["var(--hat)", "var(--door-ink)"],
   ];
-  const STORE_KEY = "tjuefire-luker-apnet";
+  const STORE_KEY = "rampenisse-luker-apnet-v2";
   const PREVIEW = location.hash === "#forhandsvis";
 
   function unlockedUpTo(now) {
@@ -375,7 +375,7 @@
   const now = new Date();
   const today = now.getMonth() === 11 ? now.getDate() : 0;
   const limit = PREVIEW ? 24 : unlockedUpTo(now);
-  const opened = loadOpened();
+  const opened = PREVIEW ? new Set() : loadOpened();
 
   const grid = document.getElementById("grid");
   const toast = document.getElementById("toast");
@@ -441,7 +441,7 @@
     const first = !btn.classList.contains("is-open");
     btn.classList.add("is-open");
     btn.setAttribute("aria-label", `Luke ${day}: ${DOORS[day].title}`);
-    opened.add(day); saveOpened(opened);
+    opened.add(day); if (!PREVIEW) saveOpened(opened);   // preview never marks doors as opened
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     setTimeout(() => showCard(day), first && !reduce ? 650 : 0);
   }
