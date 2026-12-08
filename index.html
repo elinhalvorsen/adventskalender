@@ -415,6 +415,11 @@
   ];
   const STORE_KEY = "rampenisse-luker-apnet-v3";
   const PREVIEW = location.hash === "#forhandsvis";
+  // "#lukk" closes every door on this device only, then drops the hash so a reload doesn't repeat it
+  if (location.hash === "#lukk") {
+    try { localStorage.removeItem(STORE_KEY); } catch {}
+    history.replaceState(null, "", location.pathname + location.search);
+  }
 
   function unlockedUpTo(now) {
     const m = now.getMonth();
