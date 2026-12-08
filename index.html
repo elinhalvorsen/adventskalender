@@ -385,14 +385,14 @@
     14: { kind: "Rampestrek", title: "Opp ned", text: "Noe i stua står opp ned. Bodie også. Det var ikke meningen. Litt meningen." },
     15: { kind: "Rampestrek", title: "Snøengel", text: "Det har snødd på kjøkkenbenken i natt. Jeg har laget snøengel." },
     16: { kind: "Rampestrek", title: "Bodie i fryseren", text: "Bodie klaget over at det var for varmt i stua. Sjekk fryseren." },
-    17: { kind: "Nissekupong", title: "Du velger middag", text: "Gjelder én middag, hjemme eller ute. Nissen spanderer ikke, men noen andre gjør det." },
+    17: { kind: "Nisseoppdrag", title: "Elins dag", text: "Bodie og jeg har sluttet fred. I dag er det nemlig Elins bursdag, og da krangler vi ikke. Vi har et oppdrag til deg, Lars: Lag god mat til Elin, eller ta henne med ut og spis. I dag er det Elin som bestemmer." },
     18: { kind: "Rampestrek", title: "Hemmelig beskjed", text: "Jeg har skrevet en hemmelig beskjed til deg på kjøleskapet." },
     19: { kind: "Rampestrek", title: "Pakket inn", text: "Jeg har pakket inn noen av tingene dine. Og Bodie. Han er ikke en gave, så ikke bli for glad." },
     20: { kind: "Rampestrek", title: "Mumien", text: "Bodie sa han frøs i natt. Jeg fikset det." },
     21: { kind: "Rampestrek", title: "Pyjamasparty", text: "Bodie og jeg hadde pyjamasparty i natt. Vi spiste opp sjokoladen din. Det var Bodies idé." },
     22: { kind: "Nissebeskjed", title: "Karakterkort", text: "Jeg har sendt karakterkort til julenissen. Lars: snill. Bodie: mistenkelig, snorker og trenger oppsyn." },
     23: { kind: "Rampestrek", title: "Ny toppstjerne", text: "Jeg trengte en ny toppstjerne. Bodie var ledig. Og husk å sette ut grøt til meg på trappa i kveld." },
-    24: { kind: "Nissebeskjed", title: "Bodie og jeg er venner", text: "Bodie og jeg har blitt venner. Vi har laget noe til deg sammen, og det ligger under treet. God jul, Lars!" },
+    24: { kind: "Nissebeskjed", title: "Bodie og jeg er venner", text: "Bodie og jeg har blitt venner igjen, og denne gangen for godt. Vi har laget noe til deg sammen, og det ligger under treet. God jul, Lars!" },
   };
 
   const NISSE_LINES = [
@@ -529,7 +529,7 @@
 
   // ---- Bodie: cream plush cow with yellow patches, drawn per door ----
   const BODIE_SCENES = {
-    1: "mistenkelig", 3: "arrestert", 8: "popkorn", 14: "oppned", 20: "mumie", 22: "karakter",
+    1: "mistenkelig", 3: "arrestert", 8: "popkorn", 14: "oppned", 17: "bursdag", 20: "mumie", 22: "karakter",
     9: "sokk", 10: "losepenger", 11: "pepperkake", 12: "syden", 13: "lucia", 16: "frossen",
     18: "snorker", 19: "gave", 21: "pyjamas", 23: "toppstjerne", 24: "venner",
   };
@@ -637,6 +637,12 @@
       `<g transform="rotate(15 155 165)"><rect x="132" y="156" width="46" height="18" rx="2" fill="#6a3c1e"/><rect x="164" y="156" width="14" height="18" fill="#d9b44a"/></g>`,
     toppstjerne: () => `<path d="M100 120 L18 190 L182 190 Z" fill="#2f6b45"/><path d="M100 150 L30 190 L170 190 Z" fill="#245a39"/>` +
       bodie() + star(100, 22, 20, "#ffcf3a"),
+    bursdag: () => bodie({ eyes: "happy" }) +
+      `<path d="M84 52 L100 6 L116 52 Z" fill="#3f7cc0"/><circle cx="94" cy="38" r="3" fill="#f6df4f"/><circle cx="104" cy="26" r="3" fill="#e0566b"/><circle cx="106" cy="44" r="3" fill="#ffffff"/><circle cx="100" cy="6" r="6" fill="#f6df4f"/>` +
+      `<rect x="128" y="150" width="58" height="32" rx="3" fill="#fff6d8" stroke="#e6d49a"/><path d="M128 156 q7 8 14 0 q7 8 14 0 q7 8 15 0 q7 8 15 0 V150 H128 Z" fill="#f2a7b8"/>` +
+      [140, 157, 174].map(x => `<rect x="${x - 2.5}" y="132" width="5" height="18" rx="1" fill="#c42b2f"/><ellipse cx="${x}" cy="127" rx="3" ry="5" fill="#ffc93c"/>`).join("") +
+      heart(20, 40) + heart(24, 120, .7) +
+      [[40, 20, "#e0566b"], [160, 30, "#3f7cc0"], [178, 70, "#f6df4f"], [26, 80, "#1f4a3a"], [60, 176, "#c42b2f"], [150, 104, "#e0566b"]].map(([x, y, c]) => `<rect x="${x}" y="${y}" width="6" height="6" rx="1" transform="rotate(30 ${x + 3} ${y + 3})" fill="${c}"/>`).join(""),
     venner: () => bodie({ eyes: "happy" }) +
       `<path d="M64 54 Q90 4 146 24 Q162 32 166 56 Q152 44 136 54 Z" fill="#c42b2f"/><rect x="60" y="46" width="80" height="12" rx="6" fill="#ffffff"/>` +
       heart(26, 36) + heart(164, 96, .8) + heart(40, 112, .7) +
