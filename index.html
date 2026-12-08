@@ -420,6 +420,8 @@
     try { localStorage.removeItem(STORE_KEY); } catch {}
     history.replaceState(null, "", location.pathname + location.search);
   }
+  // typing #lukk or #forhandsvis into an open page only changes the hash; reload so it takes effect
+  addEventListener("hashchange", () => location.reload());
 
   function unlockedUpTo(now) {
     const m = now.getMonth();
