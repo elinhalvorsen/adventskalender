@@ -123,9 +123,8 @@
     position: absolute;
     top: 0;
     right: calc(var(--nh) * .6 + .6rem);
+    left: max(0px, calc(100% - var(--nh) * .6 - .6rem - 17rem));   /* full width on phones, 17rem on wide screens */
     z-index: 2;
-    width: max-content;
-    max-width: min(17rem, calc(100% - var(--nh) * .6 - .6rem));
     margin: 0;
     padding: .7rem .9rem;
     background: var(--surface);
