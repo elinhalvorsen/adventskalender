@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tjuefire luker</title>
+<title>Lars sin adventskalender</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -204,8 +204,8 @@
 <body>
 <div class="wrap">
   <header>
-    <span class="eyebrow" id="eyebrow">Adventskalender</span>
-    <h1>Tjuefire små ting <em>til deg</em></h1>
+    <span class="eyebrow" id="eyebrow">Tjuefire små ting</span>
+    <h1><em>Lars</em> sin adventskalender</h1>
     <p class="status" id="status"></p>
   </header>
 
@@ -230,7 +230,6 @@
 <script>
   // ---- Edit here: who it's for, who it's from, and what is behind each door ----
   const CONFIG = {
-    to: "deg",          // e.g. "Kari" -> heading becomes "Tjuefire små ting til Kari"
     from: "",           // e.g. "Ola" -> shown in the footer
   };
 
@@ -293,7 +292,6 @@
   const toast = document.getElementById("toast");
   const dlg = document.getElementById("dlg");
 
-  if (CONFIG.to && CONFIG.to !== "deg") document.querySelector("h1 em").textContent = "til " + CONFIG.to;
   if (CONFIG.from) document.getElementById("footer").textContent = "Med kjærlig hilsen " + CONFIG.from;
   if (PREVIEW) document.getElementById("eyebrow").textContent = "Forhåndsvisning: alle luker er åpne";
 
