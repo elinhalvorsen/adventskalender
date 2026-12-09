@@ -3,7 +3,7 @@
   "short_name": "Adventskalender",
   "start_url": "./",
   "scope": "./",
-  "display": "browser",
+  "display": "standalone",
   "background_color": "#eef2f3",
   "theme_color": "#1f4a3a",
   "icons": [
