@@ -172,7 +172,7 @@
     transform: rotate(var(--tilt, 0deg));
     transition: transform .2s;
   }
-  .door:hover { transform: rotate(0deg) scale(1.03); }
+  @media (hover: hover) { .door:hover { transform: rotate(0deg) scale(1.03); } }
   .door:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
 
   .inside {
@@ -180,6 +180,9 @@
     display: grid; place-content: center; gap: .25rem;
     padding: .5rem; text-align: center;
   }
+  .inside .art { display: block; width: 82%; margin: 0 auto; }
+  .inside .art:empty { display: none; }
+  .inside .art svg { display: block; width: 100%; height: auto; }
   .inside .kind {
     font-size: .62rem; font-weight: 600; letter-spacing: .1em;
     text-transform: uppercase; color: var(--muted);
@@ -197,7 +200,8 @@
     background: var(--tone);
     color: var(--tone-ink);
     transform-origin: left center;
-    transition: transform .9s cubic-bezier(.3, .7, .2, 1);
+    transition: transform .9s cubic-bezier(.3, .7, .2, 1), visibility 0s linear .9s;
+    -webkit-backface-visibility: hidden;
     backface-visibility: hidden;
     display: grid;
     padding: .55rem .65rem;
@@ -234,7 +238,7 @@
   }
   .door:not(.is-locked) .tape { display: none; }
 
-  .door.is-open .flap { transform: rotateY(-100deg); }
+  .door.is-open .flap { transform: rotateY(-100deg); visibility: hidden; }
   .door.is-locked { cursor: not-allowed; }
   .door.is-today:not(.is-open) .flap { box-shadow: 0 0 0 3px var(--bg), 0 0 0 5px var(--ring); }
   .door.is-today:not(.is-open) .lockdate { opacity: 1; font-weight: 600; }
@@ -418,6 +422,7 @@
   // "#lukk" closes every door on this device only, then drops the hash so a reload doesn't repeat it
   if (location.hash === "#lukk") {
     try { localStorage.removeItem(STORE_KEY); } catch {}
+    try { document.cookie = `${STORE_KEY}=; max-age=0; path=/`; } catch {}
     history.replaceState(null, "", location.pathname + location.search);
   }
   // typing #lukk or #forhandsvis into an open page only changes the hash; reload so it takes effect
@@ -430,17 +435,26 @@
     return 0;
   }
   function loadOpened() {
-    try { return new Set(JSON.parse(localStorage.getItem(STORE_KEY) || "[]")); }
-    catch { return new Set(); }
+    const set = new Set();
+    try { JSON.parse(localStorage.getItem(STORE_KEY) || "[]").forEach(d => set.add(d)); } catch {}
+    try {
+      const c = document.cookie.split("; ").find(x => x.startsWith(STORE_KEY + "="));
+      if (c) JSON.parse(decodeURIComponent(c.split("=")[1])).forEach(d => set.add(d));
+    } catch {}
+    return set;
   }
   function saveOpened(set) {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify([...set])); } catch {}
+    const json = JSON.stringify([...set]);
+    try { localStorage.setItem(STORE_KEY, json); } catch {}
+    try { document.cookie = `${STORE_KEY}=${encodeURIComponent(json)}; max-age=5184000; path=/; SameSite=Lax`; } catch {}
   }
 
   const now = new Date();
   const today = now.getMonth() === 11 ? now.getDate() : 0;
   const limit = PREVIEW ? 24 : unlockedUpTo(now);
   const opened = PREVIEW ? new Set() : loadOpened();
+  // days that have passed always show their contents; today's door still needs a tap
+  const pastUpTo = PREVIEW ? 0 : (today ? today - 1 : limit);
 
   const grid = document.getElementById("grid");
   const toast = document.getElementById("toast");
@@ -478,7 +492,7 @@
     btn.style.setProperty("--tilt", tilt(day) + "deg");
     btn.style.setProperty("--tape-angle", (day % 2 ? -18 : 16) + "deg");
     btn.innerHTML = `
-      <span class="inside"><span class="kind"></span><span class="short"></span></span>
+      <span class="inside"><span class="art"></span><span class="kind"></span><span class="short"></span></span>
       <span class="flap"><span class="num">${day}</span><span class="lockdate">${day}. des</span><span class="tape">Teipet igjen</span></span>`;
     btn.querySelector(".kind").textContent = d.kind;
     btn.querySelector(".short").textContent = d.title;
@@ -487,10 +501,10 @@
       btn.classList.add("is-locked");
       btn.setAttribute("aria-label", `Luke ${day}, teipet igjen til ${day}. desember`);
     } else {
-      btn.setAttribute("aria-label", `Luke ${day}` + (opened.has(day) ? `: ${d.title}` : ""));
+      btn.setAttribute("aria-label", `Luke ${day}` + (opened.has(day) || day <= pastUpTo ? `: ${d.title}` : ""));
     }
     if (day === today) btn.classList.add("is-today");
-    if (opened.has(day) && !locked) btn.classList.add("is-open");
+    if ((opened.has(day) || day <= pastUpTo) && !locked) btn.classList.add("is-open");
     btn.addEventListener("click", () => onDoor(btn, day));
     btn.addEventListener("animationend", () => btn.classList.remove("shake"));
     grid.appendChild(btn);
@@ -534,7 +548,7 @@
     18: "snorker", 19: "gave", 21: "pyjamas", 23: "toppstjerne", 24: "venner",
   };
   const INK = "#1d1d1d";
-  const BODY_CLIP = `<clipPath id="bclip"><ellipse cx="100" cy="104" rx="58" ry="64"/></clipPath>`;
+  let CID = "bclip", clipN = 0;   // current clip id; bodie() makes a fresh one per drawing
 
   function eyes(kind) {
     if (kind === "closed") return `<path d="M74 86 q6 5 12 0 M114 86 q6 5 12 0" stroke="${INK}" stroke-width="3" fill="none" stroke-linecap="round"/>`;
@@ -545,12 +559,13 @@
     const body = o.body || "#fbf6e6";
     const patch = o.patch === undefined ? "#f6df4f" : o.patch;
     const horn = o.horn || "#f6ecc9";
-    let s = `<defs>${BODY_CLIP}</defs>`;
+    CID = "bclip" + (++clipN);
+    let s = `<defs><clipPath id="${CID}"><ellipse cx="100" cy="104" rx="58" ry="64"/></clipPath></defs>`;
     s += `<ellipse cx="44" cy="66" rx="16" ry="9" transform="rotate(-25 44 66)" fill="${horn}"/>`;
     s += `<ellipse cx="156" cy="66" rx="16" ry="9" transform="rotate(25 156 66)" fill="${horn}"/>`;
     s += `<path d="M70 52 Q64 28 80 33 Q85 42 83 52 Z" fill="${horn}"/><path d="M130 52 Q136 28 120 33 Q115 42 117 52 Z" fill="${horn}"/>`;
     s += `<ellipse cx="100" cy="104" rx="58" ry="64" fill="${body}"/>`;
-    if (patch) s += `<g clip-path="url(#bclip)" fill="${patch}"><ellipse cx="154" cy="64" rx="40" ry="40"/><ellipse cx="48" cy="148" rx="32" ry="46"/></g>`;
+    if (patch) s += `<g clip-path="url(#${CID})" fill="${patch}"><ellipse cx="154" cy="64" rx="40" ry="40"/><ellipse cx="48" cy="148" rx="32" ry="46"/></g>`;
     s += `<ellipse cx="100" cy="104" rx="58" ry="64" fill="none" stroke="rgba(0,0,0,.14)" stroke-width="1.5"/>`;
     s += eyes(o.eyes);
     if (o.brows) s += `<path d="M70 71 L89 78 M130 71 L111 78" stroke="${INK}" stroke-width="3.5" stroke-linecap="round"/>`;
@@ -578,7 +593,7 @@
       [30, 58, 86, 114, 142, 170].map(x => `<rect x="${x - 3}" y="0" width="6" height="190" rx="3" fill="#6f7a82"/>`).join("") +
       `<rect x="14" y="6" width="172" height="7" rx="3" fill="#6f7a82"/>` + label(50, 156, 100, "ARRESTERT"),
     mumie: () => bodie() +
-      `<g clip-path="url(#bclip)" fill="#ffffff" stroke="#d6cfbf" stroke-width="1.2">` +
+      `<g clip-path="url(#${CID})" fill="#ffffff" stroke="#d6cfbf" stroke-width="1.2">` +
       [[44, -6], [97, 5], [116, -4], [135, 6], [154, -5]].map(([y, r]) => `<rect x="30" y="${y}" width="140" height="15" transform="rotate(${r} 100 ${y + 7})"/>`).join("") +
       `</g>` + eyes(),
     oppned: () => `<line x1="100" y1="0" x2="100" y2="30" stroke="#8a6d4b" stroke-width="2"/><g transform="rotate(180 100 99)">${bodie()}</g>`,
@@ -614,12 +629,12 @@
       `<path d="M150 136 L178 136 L170 168 L158 168 Z" fill="#ff9a3c" stroke="#ffffff" stroke-width="2"/><line x1="164" y1="168" x2="164" y2="182" stroke="#ffffff" stroke-width="3"/>` +
       `<line x1="168" y1="140" x2="176" y2="112" stroke="#8a6d4b" stroke-width="2"/><path d="M160 114 Q176 98 192 114 Z" fill="#e0566b"/>`,
     lucia: () => bodie() +
-      `<g clip-path="url(#bclip)"><rect x="30" y="122" width="140" height="60" fill="#ffffff"/><rect x="30" y="128" width="140" height="10" fill="#c42b2f"/></g>` +
+      `<g clip-path="url(#${CID})"><rect x="30" y="122" width="140" height="60" fill="#ffffff"/><rect x="30" y="128" width="140" height="10" fill="#c42b2f"/></g>` +
       `<ellipse cx="100" cy="46" rx="36" ry="8" fill="#3d7a3d"/>` +
       [74, 90, 106, 122].map(x => `<rect x="${x}" y="22" width="7" height="22" rx="2" fill="#ffffff" stroke="#d9d4c7"/><ellipse cx="${x + 3.5}" cy="16" rx="3.5" ry="6" fill="#ffc93c"/>`).join(""),
     frossen: () => bodie({ body: "#e4f3fb", patch: "#bfe0f2", horn: "#dbeef8" }) +
       `<path d="M62 52 Q100 10 138 52 Z" fill="#c42b2f"/><rect x="58" y="46" width="84" height="12" rx="6" fill="#ffffff"/><circle cx="100" cy="24" r="8" fill="#ffffff"/>` +
-      `<g clip-path="url(#bclip)"><rect x="30" y="126" width="140" height="14" fill="#c42b2f"/></g><rect x="112" y="132" width="14" height="38" rx="3" fill="#c42b2f"/>` +
+      `<g clip-path="url(#${CID})"><rect x="30" y="126" width="140" height="14" fill="#c42b2f"/></g><rect x="112" y="132" width="14" height="38" rx="3" fill="#c42b2f"/>` +
       [[24, 40], [176, 70], [30, 150], [170, 160]].map(([x, y]) => `<path d="M${x} ${y - 7} V${y + 7} M${x - 6} ${y - 3.5} L${x + 6} ${y + 3.5} M${x - 6} ${y + 3.5} L${x + 6} ${y - 3.5}" stroke="#8cc6e6" stroke-width="2" stroke-linecap="round"/>`).join(""),
     snorker: () => bodie({ eyes: "closed" }) +
       `<g font-family="Grandstander, sans-serif" font-weight="800" fill="#6f8390"><text x="140" y="52" font-size="22">Z</text><text x="160" y="34" font-size="17">z</text><text x="174" y="20" font-size="13">z</text></g>` +
@@ -664,6 +679,11 @@
   });
   let bubbleTimer;
   document.getElementById("bubble").addEventListener("click", e => { e.currentTarget.hidden = true; });
+
+  document.querySelectorAll(".door:not(.is-locked)").forEach(btn => {
+    const key = BODIE_SCENES[+btn.id.slice(5)];
+    if (key) btn.querySelector(".art").innerHTML = `<svg viewBox="0 0 200 190" aria-hidden="true">${SCENES[key]()}</svg>`;
+  });
 
   renderStatus();
 </script>
