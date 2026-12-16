@@ -447,6 +447,19 @@
   }
   // typing #lukk or #forhandsvis into an open page only changes the hash; reload so it takes effect
   addEventListener("hashchange", () => location.reload());
+  // Home screen apps and phone tabs resume an old copy of the page. Reload when coming back
+  // after a while or on a new day, so today's door and any changed content show up.
+  const loadedDay = new Date().toDateString();
+  let hiddenAt = 0;
+  function reloadIfStale() {
+    const away = hiddenAt ? Date.now() - hiddenAt : 0;
+    if (new Date().toDateString() !== loadedDay || away > 15 * 60 * 1000) location.reload();
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) hiddenAt = Date.now();
+    else reloadIfStale();
+  });
+  addEventListener("pageshow", e => { if (e.persisted) reloadIfStale(); });
 
   function unlockedUpTo(now) {
     const m = now.getMonth();
